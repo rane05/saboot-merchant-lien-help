@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Saboot · Freeze the fraud, not the shop</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brand-title">Saboot · Freeze the fraud, not the shop</div>
+      <div class="brand-sub">Prototype with synthetic data · not connected to Paytm, any bank or police</div>
+    </div>
+    <div class="status-pill" id="api-status">Checking mode...</div>
+  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="merchant" onclick="switchTab('merchant')">1. Merchant Case Builder</button>
+    <button data-tab="sales" onclick="switchTab('sales')">2. Proof Capture at Sale</button>
+    <button data-tab="review" onclick="switchTab('review')">3. Bank Officer Review</button>
+    <button data-tab="tracker" onclick="switchTab('tracker')">4. Cases &amp; Deadlines</button>
+  </nav>
+</header>
+
+<main>
+  <!-- VIEW 1: MERCHANT CASE BUILDER -->
+  <div id="view-merchant" class="view active">
+    <section class="card">
+      <div class="actions">
+        <button onclick="loadFullRameshDemo()">Load Ramesh Sample Case (One Click)</button>
+        <span class="tag">Fictional merchant: Rs 4,800 reported sale, UTR ending 4821, Rs 1,86,000 unusable.</span>
+      </div>
+      <h3>Hindi / Marathi / English Voice Input</h3>
+      <div class="actions">
+        <select id="voice-lang" style="width:auto">
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="mr-IN">Marathi (mr-IN)</option>
+          <option value="en-IN">English (en-IN)</option>
+        </select>
+        <button class="alt" onclick="startSpeechRecognition()">Speak into Mic</button>
+        <button class="secondary" onclick="fillSampleVoice('hi')">Sample Hindi</button>
+        <button class="secondary" onclick="fillSampleVoice('mr')">Sample Marathi</button>
+        <button onclick="parseVoice()">Parse Voice into Form</button>
+      </div>
+      <textarea id="voice-transcript" placeholder="Speak or paste Hindi, Marathi, or English details (e.g., मेरा पेमेंट 4800 रुपये रिपोर्ट हुआ, यूटीआर 4821, बैलेंस 1 लाख 86 हजार...)"></textarea>
+      <div class="tag" id="voice-status"></div>
+    </section>
+
+    <section class="card">
+      <h2>1. Bank Message / Hold Notice</h2>
+      <div class="actions">
+        <button class="alt" onclick="useSampleDoc('notice')">Use sample message</button>
+        <input type="file" accept="image/*" style="width:auto" onchange="readDoc('notice', this.files[0])">
+      </div>
+      <div class="tag" id="s-notice"></div>
+      <img id="i-notice" class="preview-img" alt="Bank notice preview">
+      <div class="grid-4">
+        <label>Reported amount (Rs)<input id="amount" type="number"></label>
+        <label>UTR last 4<input id="utr_last4" maxlength="4"></label>
+        <label>Account balance (Rs)<input id="balance" type="number"></label>
+        <label>Amount unusable (Rs)<input id="blocked" type="number"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Sale Bill &amp; Handover Proof</h2>
+      <div class="actions">
+        <button class="alt" onclick="useSampleDoc('bill')">Use sample bill</button>
+        <input type="file" accept="image/*" style="width:auto" onchange="readDoc('bill', this.files[0])">
+        <button class="alt" onclick="useSampleDoc('handover')">Use sample handover slip</button>
+        <input type="file" accept="image/*" style="width:auto" onchange="readDoc('handover', this.files[0])">
+      </div>
+      <div class="tag" id="s-bill"></div>
+      <div class="tag" id="s-handover"></div>
+      <img id="i-bill" class="preview-img" alt="Bill preview">
+      <img id="i-handover" class="preview-img" alt="Handover proof preview">
+      <div class="grid-2">
+        <label>Bill total (Rs)<input id="bill_total" type="number"></label>
+        <label>Items<input id="items" placeholder="Earphones, charger"></label>
+      </div>
+      <label style="margin-top:8px">Delivery / Handover proof note (optional)<input id="handover_proof" placeholder="Signed slip, serial/IMEI, or capture at sale"></label>
+    </section>
+
+    <section class="card">
+      <h2>3. Grievance Dates &amp; Branch Reference</h2>
+      <div class="grid-2">
+        <label>Merchant name (synthetic)<input id="merchant" value="Ramesh Mobile Accessories (fictional)"></label>
+        <label>Complaint date<input id="complaint_date" type="date" value="2026-12-17"></label>
+        <label>Bank upload date (if known)<input id="bank_upload_date" type="date"></label>
+        <label>Police / NCRP reference (if known)<input id="police_ref" placeholder="Ask the bank if blank"></label>
+        <label>Ordering authority (if known)<input id="ordering_authority" placeholder="Ask the bank if blank"></label>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button id="check" onclick="checkCase()">Check Case</button>
+      </div>
+      <div id="save-status"></div>
+    </section>
+
+    <section id="out" class="card" hidden></section>
+  </div>
+
+  <!-- VIEW 2: PROOF CAPTURE AT SALE -->
+  <div id="view-sales" class="view">
+    <section class="card">
+      <h2>Paytm for Business Concept: Capture Proof at Time of Sale</h2>
+      <p class="tag">Attaching an invoice, serial/IMEI, or handover photo at the moment of a large UPI sale creates a SHA-256 timestamped proof record before any future lien occurs.</p>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>UTR</th><th>Amount</th><th>Date</th><th>Payer</th><th>Sale-Time Proof Status</th></tr>
+        </thead>
+        <tbody id="sales-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card" id="attach-card">
+      <h2>Attach Sale-Time Proof to Existing Synthetic Payment</h2>
+      <div class="grid-2">
+        <label>Transaction ID<input id="attach-txn-id" value="T1"></label>
+        <label>Bill total (Rs)<input id="attach-bill" type="number" value="4800"></label>
+        <label>Items<input id="attach-items" value="Earphones, charger"></label>
+        <label>Serial / IMEI / Invoice No<input id="attach-serial" placeholder="IMEI/SN-RM4821"></label>
+      </div>
+      <label style="margin-top:8px">Handover / Delivery Note<input id="attach-note" placeholder="Customer signed receipt at shop counter"></label>
+      <label style="margin-top:8px">Proof File (optional image/PDF for SHA-256 hash)<input id="attach-file" type="file"></label>
+      <div class="actions" style="margin-top:10px">
+        <button onclick="attachProofToExisting()">Save Sale-Time Proof</button>
+      </div>
+      <div id="attach-status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Record New Synthetic UPI Sale + Proof</h2>
+      <div class="grid-4">
+        <label>Amount (Rs)<input id="sale-amount" type="number" value="12500"></label>
+        <label>12-digit UTR<input id="sale-utr" value="633655119988"></label>
+        <label>Sale Date<input id="sale-date" type="date" value="2026-12-17"></label>
+        <label>Payer UPI (masked)<input id="sale-payer" value="vi***@upi"></label>
+      </div>
+      <div class="grid-2" style="margin-top:8px">
+        <label>Items<input id="sale-items" value="Wireless speaker"></label>
+        <label>Bill Total (Rs)<input id="sale-bill" type="number" value="12500"></label>
+        <label>Serial / Invoice Ref<input id="sale-serial" value="INV-2026-109"></label>
+        <label>Handover Note<input id="sale-handover" value="Handed over at shop counter with signed bill"></label>
+      </div>
+      <label style="margin-top:8px">Optional Proof Image<input id="sale-file" type="file"></label>
+      <div class="actions" style="margin-top:10px">
+        <button onclick="createNewSale()">Record Sale &amp; Capture Proof</button>
+      </div>
+      <div id="sale-create-status"></div>
+    </section>
+  </div>
+
+  <!-- VIEW 3: BANK OFFICER REVIEW -->
+  <div id="view-review" class="view">
+    <div class="split">
+      <section class="card">
+        <h2>Branch Review Queue</h2>
+        <div id="review-list"></div>
+      </section>
+      <section class="card" id="review-detail">
+        <div class="tag">Select a case to inspect evidence and update MHA SOP status.</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VIEW 4: CASES & DEADLINES TRACKER -->
+  <div id="view-tracker" class="view">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h2 style="margin:0">Saved Cases &amp; MHA SOP Deadlines</h2>
+        <button class="danger" onclick="resetDemo()">Reset Synthetic Demo Data</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Status</th>
+            <th>Reported / Excess</th>
+            <th>7-Day Upload Due</th>
+            <th>15-Day Police SLA</th>
+            <th>90-Day Milestone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tracker-body"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<footer>
+  MHA SOP for NCRP-CFCFRMS (2 January 2026, para 10). Reading not verified by a lawyer. All records are synthetic; Saboot cannot lift a bank lien and is not legal advice.
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

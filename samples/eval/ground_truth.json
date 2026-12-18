@@ -1,0 +1,38 @@
+[
+  {
+    "file": "notice_sms.png",
+    "kind": "notice",
+    "expected": {
+      "amount": 4800,
+      "utr_last4": "4821",
+      "balance": 186000,
+      "blocked": 186000
+    }
+  },
+  {
+    "file": "notice_partial_lien.png",
+    "kind": "notice",
+    "expected": {
+      "amount": 900,
+      "utr_last4": "3310",
+      "balance": 52000,
+      "blocked": 25000
+    }
+  },
+  {
+    "file": "bill_itemized.png",
+    "kind": "bill",
+    "expected": {
+      "bill_total": 4800,
+      "items": "Neckband Earphones, Fast Charger 25W"
+    }
+  },
+  {
+    "file": "handover_slip.png",
+    "kind": "handover",
+    "expected": {
+      "handover_proof": "Customer confirmed at counter on 03 Oct 2026 (Serial: RM-4821)",
+      "items": "Earphones, charger"
+    }
+  }
+]
